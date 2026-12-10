@@ -55,13 +55,48 @@ Codex to read files, write code, run commands, and navigate your project.
 ### Authenticate with Codex
 
 To make your host OpenAI credentials available inside the workshop,
-you have two alternatives:
+you have three alternatives:
 
-- Set the `OPENAI_API_KEY` [environment variable](https://developers.openai.com/api/docs/quickstart/) inside the workshop.
+- Connect the `api-key` `secret` plug to a host keyring item.
+  On each `codex` invocation, the SDK wrapper calls
+  `workshopctl get-secret codex.api-key` and exports `OPENAI_API_KEY` for
+  the `codex` process:
+
+  1. Store the key in your host keyring (prompts for the value):
+
+     ```bash
+     secret-tool store --label="OpenAI API key" --collection=default service openai account work
+     ```
+
+  2. Add a matching `openai-key` `secret` slot to the `system` SDK in
+     `workshop.yaml`:
+
+     ```yaml
+     sdks:
+       - name: system
+         slots:
+           openai-key:
+             interface: secret
+             attributes:
+               service: openai
+               account: work
+       - name: codex
+         channel: latest/stable
+     ```
+
+  3. Launch or refresh the workshop, then connect the plug manually (secret
+     plugs never connect automatically):
+
+     ```bash
+     workshop connect codex/codex:api-key codex/system:openai-key
+     ```
+
+- Set the `OPENAI_API_KEY` [environment variable](https://developers.openai.com/api/docs/quickstart/) inside the workshop
+  (which takes precedence over the `api-key` plug).
   You can pass it using the `--env` option with `workshop run` or `workshop exec`,
   or by other means such as [direnv](https://direnv.net/).
 
-- If the variable isn't set, Codex will prompt for an OpenAI API key
+- If neither is set, Codex will prompt for an OpenAI API key
   or offer browser-based login on first interactive use or at `codex login`.
   The mount plug persists these credentials between workshop updates.
 
@@ -83,6 +118,20 @@ you have two alternatives:
   workshop remount <workshop-name>/codex:codex-config ~/.codex
   workshop start <workshop-name>
   ```
+
+### `api-key`
+
+- Interface: `secret`
+- Purpose: Supplies an OpenAI API key; read per invocation by the `codex`
+  wrapper via `workshopctl get-secret codex.api-key` and exported as
+  `OPENAI_API_KEY` (`OPENAI_API_KEY` already set in the environment takes
+  precedence).
+- Connect it yourself — it never connects automatically: store the key with
+  `secret-tool store`, add the `openai-key` `secret` slot under `system` in
+  your `workshop.yaml`, then connect the `codex` `secret` plug to the `system` slot.
+- Exposure note: While connected, any process in the workshop can request
+  `codex.api-key`, and subprocesses spawned by `codex` inherit
+  `OPENAI_API_KEY` in their environment.
 
 ## Slots (resources this SDK provides)
 

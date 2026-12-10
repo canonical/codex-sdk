@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-if [[ ! -f "${SDK}/bin/codex" ]]; then
+if [[ ! -f "${SDK}/bin/codex" || ! -x "${SDK}/wrapper/codex" ]]; then
     workshopctl set-health --code="codex-not-installed" error "Codex not installed."
     exit 0
 fi
