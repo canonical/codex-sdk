@@ -10,7 +10,7 @@ restore: |
 execute: |
   # `workshop exec` runs as the `workshop` user with a login shell,
   # which is what setup-base configures via /etc/profile.d/codex.sh.
-  workshop exec -- bash -lc 'command -v codex' | MATCH "/codex$"
+  workshop exec -- bash -lc 'readlink -f "$(type -P codex)"' | MATCH "/wrapper/codex$"
 
 debug: |
   workshop exec -- bash -lc 'echo PATH=$PATH' || true

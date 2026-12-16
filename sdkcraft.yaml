@@ -21,6 +21,8 @@ plugs:
   codex-config:
     interface: mount
     workshop-target: /home/workshop/.codex
+  api-key:
+    interface: secret
 
 parts:
   codex:
@@ -39,3 +41,10 @@ parts:
     plugin: dump
     source: workshop-prompt.md
     source-type: file
+
+  wrapper:
+    plugin: dump
+    source: wrapper
+    source-type: local
+    organize:
+      codex: wrapper/codex
